@@ -22,7 +22,11 @@ contract ReputationRegistry {
     event ReputationUpdated(address indexed agent, uint256 newScore, string reason);
     
     modifier onlyAuthorized() {
-        require(msg.sender == factory || IHandshakeFactory(factory).isRegisteredEscrow(msg.sender), "Not authorized");
+        require(
+            msg.sender == factory || 
+            (factory.code.length > 0 && IHandshakeFactory(factory).isRegisteredEscrow(msg.sender)),
+            "Not authorized"
+        );
         _;
     }
     
