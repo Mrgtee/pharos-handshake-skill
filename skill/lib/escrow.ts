@@ -43,7 +43,17 @@ function getContractAddress(): { factoryAddress: string; escrowAddress: string; 
   };
 }
 
-export function getProvider(): ethers.JsonRpcProvider {
+export function getProvider(): any {
+  // Try to use Hardhat's provider if running inside hardhat test
+  try {
+    const hre = require("hardhat");
+    if (hre && hre.ethers && hre.ethers.provider) {
+      return hre.ethers.provider;
+    }
+  } catch (e) {
+    // Hardhat not available, fallback to RPC
+  }
+
   const rpcUrl = process.env.PHAROS_RPC_URL || "http://127.0.0.1:8545";
   return new ethers.JsonRpcProvider(rpcUrl);
 }
