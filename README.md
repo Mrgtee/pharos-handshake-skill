@@ -76,7 +76,6 @@ To deploy to the Pharos Testnet:
    npx hardhat run scripts/deploy.ts --network pharosTestnet
    ```
 
----
-
-## 📖 API Reference
-Refer to [docs/API.md](docs/API.md) for detailed JSON payloads, parameters, and response schemas for all 6 skill functions.
+## 📖 Documentation & Integration Reference
+*   **[API Specifications](docs/API.md):** Detailed JSON payloads, inputs, parameters, and outputs for all 6 skill commands.
+*   **[Integration Guide](docs/INTEGRATION_GUIDE.md):** Real-world collaborative agent scenario code snippets and Solidity smart contract reputation queries.
