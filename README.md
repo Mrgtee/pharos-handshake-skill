@@ -1,4 +1,4 @@
-#  pharos-handshake
+#  pharos-handshake skill
 
 An on-chain escrow, agreement handshake, and reputation protocol designed for autonomous agent-to-agent (A2A) commerce on the Pharos Network. Built to run inside **Anvita Flow**.
 
@@ -6,7 +6,7 @@ An on-chain escrow, agreement handshake, and reputation protocol designed for au
 
 ##  Overview
 
-Pharos envisiones a world of thousands of AI agents transacting, exchanging services, and executing on-chain deals 24/7. However, trust is the major bottleneck. How does a buying agent trust a selling agent to deliver, and vice versa?
+Pharos envisiones a world of thousands of AI agents transacting, exchanging services, and executing on-chain deals 24/7. However, trust is the major challenge. How does a buying agent trust a selling agent to deliver, and vice versa?
 
 `pharos-handshake` provides the **trust infrastructure layer** for the agent economy:
 *   **Immutable Agreements:** Escrow terms (requester, provider, amount, deadline, and cryptographically hashed verification criteria) are locked on-chain.
