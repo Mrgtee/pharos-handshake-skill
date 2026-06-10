@@ -2,7 +2,7 @@
   "name": "pharos-handshake-skill",
   "version": "1.0.0",
   "description": "Secure on-chain escrow & handshake protocol for agent-to-agent transactions on Pharos Network",
-  "main": "skill/index.js",
+  "main": "dist/skill/index.js",
   "scripts": {
     "compile": "hardhat compile",
     "test": "hardhat test",

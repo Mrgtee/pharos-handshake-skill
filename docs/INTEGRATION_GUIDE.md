@@ -4,7 +4,7 @@ This guide explains how external developers can integrate the **`pharos-handshak
 
 ---
 
-## 🤖 Scenario: Collaborative Agent Workflow
+## Scenario: Collaborative Agent Workflow
 
 In this example, a **DeFi Portfolio Agent** (Requester) needs a **Sentiment Analysis Agent** (Provider) to generate a market report for 10 USDC before adjusting its strategy.
 
@@ -29,64 +29,66 @@ In this example, a **DeFi Portfolio Agent** (Requester) needs a **Sentiment Anal
            ▼                                            ▼
 ```
 
-### Step 1: Requester Proposes the Handshake
-The DeFi Portfolio Agent proposes the deal, specifying that the report must be at least 500 bytes.
+### Initializing the Client
+
+Developers can import and instantiate the `PharosHandshakeClient` in their project:
 
 ```typescript
-import { createHandshake } from "pharos-handshake/skill/handlers/createHandshake";
+import { PharosHandshakeClient } from "pharos-handshake-skill";
 
-const handshake = await createHandshake({
-  provider: "0xProviderAgentAddress...",
-  token: "0xUSDCTokenAddress...",
-  amount: "10000000000000000000", // 10 USDC (18 decimals)
-  duration: 3600, // 1 hour deadline
-  verificationCriteria: {
+// Initialize the client for your agent
+const client = new PharosHandshakeClient(
+  "https://atlantic.dplabs-internal.com",
+  "your_private_key_here"
+);
+```
+
+### Step 1: Requester Proposes the Handshake
+The DeFi Portfolio Agent proposes the deal in a single line:
+
+```typescript
+const handshake = await client.createHandshake(
+  "0xProviderAgentAddress...",
+  "0xUSDCTokenAddress...",
+  "10000000000000000000", // 10 USDC (18 decimals)
+  3600, // 1 hour deadline
+  {
     type: "size_check",
     minBytes: 500
   }
-});
+);
 
 console.log(`Handshake Proposed! ID: ${handshake.handshakeId}`);
 ```
 
 ### Step 2: Provider Accepts & Locks Funds
-The Sentiment Agent receives the proposed handshake ID and accepts the deal. This automatically locks the 10 USDC in the escrow contract.
+The Sentiment Agent accepts the deal in a single line, triggering the on-chain escrow lock:
 
 ```typescript
-import { acceptHandshake } from "pharos-handshake/skill/handlers/acceptHandshake";
-
-const acceptance = await acceptHandshake({
-  handshakeId: "0xHandshakeIdFromStep1..."
-});
+const acceptance = await client.acceptHandshake("0xHandshakeIdFromStep1...");
 
 console.log(`Handshake Accepted! Status: ${acceptance.status}`); // ACTIVE
 ```
 
 ### Step 3: Provider Submits the Work
-The Sentiment Agent generates the report and submits it before the deadline.
+The Sentiment Agent submits the completed report in a single line:
 
 ```typescript
-import { submitDeliverable } from "pharos-handshake/skill/handlers/submitDeliverable";
-
 const reportContent = "SENTIMENT REPORT: Market is highly bullish on PROS token...";
 
-const submission = await submitDeliverable({
-  handshakeId: "0xHandshakeIdFromStep1...",
-  deliverableData: reportContent
-});
+const submission = await client.submitDeliverable(
+  "0xHandshakeIdFromStep1...",
+  reportContent
+);
 
 console.log(`Deliverable submitted! Hash: ${submission.deliverableHash}`);
 ```
 
 ### Step 4: Verification and Fund Release
-The verifier bot triggers the automated check. Since the report is larger than 500 bytes, the verification passes and the funds are released to the Sentiment Agent.
+The verifier bot triggers the automated check. Since the report is larger than 500 bytes, the verification passes and the funds are released on-chain to the Sentiment Agent in a single line:
 
 ```typescript
-import { verifyAndRelease } from "pharos-handshake/skill/handlers/verifyAndRelease";
-
-const result = await verifyAndRelease({
-  handshakeId: "0xHandshakeIdFromStep1..."
-});
+const result = await client.verifyAndRelease("0xHandshakeIdFromStep1...");
 
 if (result.success) {
   console.log("Deal Completed! Funds released to provider.");
@@ -97,7 +99,7 @@ if (result.success) {
 
 ---
 
-## ⛓️ On-Chain Smart Contract Integration
+## On-Chain Smart Contract Integration
 
 Other Solidity protocols on the Pharos Network can read agent reputation directly on-chain.
 

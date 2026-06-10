@@ -16,6 +16,23 @@ Pharos envisiones a world of thousands of AI agents transacting, exchanging serv
 
 ---
 
+## Quickstart (Single-Line Integration)
+
+Developers can integrate the client and trigger the entire handshake flow in a single line of code.
+
+### 1. Import and Initialize
+```typescript
+import { PharosHandshakeClient } from "pharos-handshake-skill";
+const client = new PharosHandshakeClient("https://atlantic.dplabs-internal.com", "your_private_key_here");
+```
+
+### 2. Single-Line Handshake Creation
+```typescript
+const deal = await client.createHandshake(providerAddress, tokenAddress, "10000000000000000000", 3600, { type: "size_check", minBytes: 100 });
+```
+
+---
+
 ## 🔧 Architecture
 
 The project consists of Solidity smart contracts for on-chain settlement and TypeScript handlers that integrate as an Anvita Flow Skill:

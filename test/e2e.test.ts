@@ -8,6 +8,7 @@ import { submitDeliverable } from "../skill/handlers/submitDeliverable";
 import { verifyAndRelease } from "../skill/handlers/verifyAndRelease";
 import { getReputation } from "../skill/handlers/getReputation";
 import { raiseDispute } from "../skill/handlers/raiseDispute";
+import { PharosHandshakeClient } from "../skill/index";
 
 describe("pharos-handshake E2E Handler Integration Tests", function () {
   let factoryAddress: string;
@@ -38,7 +39,7 @@ describe("pharos-handshake E2E Handler Integration Tests", function () {
 
     // Deploy MockToken
     const MockTokenClass = await ethers.getContractFactory("MockToken");
-    const token = await MockTokenClass.deploy();
+    const token = (await MockTokenClass.deploy()) as any;
     await token.waitForDeployment();
     tokenAddress = await token.getAddress();
 
@@ -183,5 +184,43 @@ describe("pharos-handshake E2E Handler Integration Tests", function () {
       reason: "Deliverable failed verification size check"
     });
     expect(disputeResult.status).to.equal("DISPUTED");
+  });
+
+  it("should run the E2E flow using the PharosHandshakeClient wrapper", async function () {
+    const client = new PharosHandshakeClient("http://127.0.0.1:8545", REQUESTER_PRIVATE_KEY);
+    
+    const verificationCriteria = {
+      type: "size_check",
+      minBytes: 10
+    };
+
+    // 1. Create (as Requester via client)
+    const createResult = await client.createHandshake(
+      provider.address,
+      tokenAddress,
+      AMOUNT,
+      DURATION,
+      verificationCriteria
+    );
+    expect(createResult.handshakeId).to.not.be.empty;
+    const handshakeId = createResult.handshakeId;
+
+    // 2. Accept (as Provider via client)
+    const providerClient = new PharosHandshakeClient("http://127.0.0.1:8545", PROVIDER_PRIVATE_KEY);
+    const acceptResult = await providerClient.acceptHandshake(handshakeId);
+    expect(acceptResult.status).to.equal("ACTIVE");
+
+    // 3. Submit (as Provider via client)
+    const submitResult = await providerClient.submitDeliverable(handshakeId, "valid deliverable content data");
+    expect(submitResult.status).to.equal("SUBMITTED");
+
+    // 4. Verify and Release (as Owner via client)
+    const ownerClient = new PharosHandshakeClient("http://127.0.0.1:8545", OWNER_PRIVATE_KEY);
+    const verifyResult = await ownerClient.verifyAndRelease(handshakeId);
+    expect(verifyResult.success).to.be.true;
+
+    // 5. Query Reputation
+    const rep = await ownerClient.getReputation(provider.address);
+    expect(rep.score).to.be.greaterThan(100);
   });
 });
