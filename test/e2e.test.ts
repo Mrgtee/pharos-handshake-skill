@@ -14,6 +14,7 @@ describe("pharos-handshake E2E Handler Integration Tests", function () {
   let escrowAddress: string;
   let registryAddress: string;
   let tokenAddress: string;
+  let configBackup: string | null = null;
 
   let owner: any;
   let requester: any;
@@ -28,6 +29,12 @@ describe("pharos-handshake E2E Handler Integration Tests", function () {
 
   before(async function () {
     [owner, requester, provider] = await ethers.getSigners();
+
+    // Backup existing addresses file if present
+    const configPath = path.join(__dirname, "../deployed-addresses.json");
+    if (fs.existsSync(configPath)) {
+      configBackup = fs.readFileSync(configPath, "utf8");
+    }
 
     // Deploy MockToken
     const MockTokenClass = await ethers.getContractFactory("MockToken");
@@ -48,7 +55,6 @@ describe("pharos-handshake E2E Handler Integration Tests", function () {
     await token.connect(requester).approve(escrowAddress, ethers.parseEther("1000"));
 
     // Write addresses to config file for handlers to read
-    const configPath = path.join(__dirname, "../deployed-addresses.json");
     fs.writeFileSync(
       configPath,
       JSON.stringify(
@@ -71,9 +77,11 @@ describe("pharos-handshake E2E Handler Integration Tests", function () {
   });
 
   after(function () {
-    // Clean up config file
+    // Clean up config file (restore backup or delete)
     const configPath = path.join(__dirname, "../deployed-addresses.json");
-    if (fs.existsSync(configPath)) {
+    if (configBackup) {
+      fs.writeFileSync(configPath, configBackup, "utf8");
+    } else if (fs.existsSync(configPath)) {
       fs.unlinkSync(configPath);
     }
     const metadataPath = path.join(__dirname, "../handshake-metadata.json");
