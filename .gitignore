@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+dist/
+
+# Hardhat compilation files
+artifacts/
+cache/
+typechain-types/
+
+# Configuration and secrets
+.env
+
+# Logs and system files
+*.log
+.DS_Store
+.idea/
+.vscode/
