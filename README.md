@@ -1,10 +1,10 @@
-# 🤝 pharos-handshake
+#  pharos-handshake
 
 An on-chain escrow, agreement handshake, and reputation protocol designed for autonomous agent-to-agent (A2A) commerce on the Pharos Network. Built to run inside **Anvita Flow**.
 
 ---
 
-## 💡 Overview
+##  Overview
 
 Pharos envisiones a world of thousands of AI agents transacting, exchanging services, and executing on-chain deals 24/7. However, trust is the major bottleneck. How does a buying agent trust a selling agent to deliver, and vice versa?
 
@@ -33,7 +33,7 @@ const deal = await client.createHandshake(providerAddress, tokenAddress, "100000
 
 ---
 
-## 🔧 Architecture
+##  Architecture
 
 The project consists of Solidity smart contracts for on-chain settlement and TypeScript handlers that integrate as an Anvita Flow Skill:
 
@@ -66,7 +66,7 @@ The project consists of Solidity smart contracts for on-chain settlement and Typ
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### 1. Installation
 Clone this repository and install the dependencies:
