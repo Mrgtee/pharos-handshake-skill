@@ -23,19 +23,19 @@ describe("pharos-handshake Escrow Tests", function () {
     
     // Deploy MockToken
     const MockTokenFactory = await ethers.getContractFactory("MockToken");
-    token = (await MockTokenFactory.deploy()) as MockToken;
+    token = (await MockTokenFactory.deploy()) as any;
     await token.waitForDeployment();
     
     // Deploy HandshakeFactory (which deploys Escrow and Registry internally)
     const HandshakeFactoryClass = await ethers.getContractFactory("HandshakeFactory");
-    factory = (await HandshakeFactoryClass.deploy()) as HandshakeFactory;
+    factory = (await HandshakeFactoryClass.deploy()) as any;
     await factory.waitForDeployment();
     
     const escrowAddress = await factory.agentEscrow();
     const registryAddress = await factory.reputationRegistry();
     
-    escrow = (await ethers.getContractAt("AgentEscrow", escrowAddress)) as AgentEscrow;
-    registry = (await ethers.getContractAt("ReputationRegistry", registryAddress)) as ReputationRegistry;
+    escrow = (await ethers.getContractAt("AgentEscrow", escrowAddress)) as any;
+    registry = (await ethers.getContractAt("ReputationRegistry", registryAddress)) as any;
     
     // Mint tokens to requester and approve escrow contract
     await token.mint(requester.address, ethers.parseEther("1000"));

@@ -14,7 +14,7 @@ describe("pharos-handshake Reputation Registry Tests", function () {
     [owner, authorized, unauthorized, agentA, agentB] = await ethers.getSigners();
     
     const ReputationRegistryClass = await ethers.getContractFactory("ReputationRegistry");
-    registry = (await ReputationRegistryClass.deploy()) as ReputationRegistry;
+    registry = (await ReputationRegistryClass.deploy()) as any;
     await registry.waitForDeployment();
     
     // Set authorized caller as factory for testing

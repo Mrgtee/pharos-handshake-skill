@@ -1,0 +1,125 @@
+{
+  "name": "pharos-handshake",
+  "description": "Secure on-chain escrow, agreement handshake, and reputation protocol for agent-to-agent transactions on Pharos Network",
+  "version": "1.0.0",
+  "author": "Antigravity Partner",
+  "commands": {
+    "createHandshake": {
+      "description": "Propose a new handshake deal. Creates an escrow record on-chain.",
+      "parameters": {
+        "provider": {
+          "type": "string",
+          "description": "The ethereum address of the service provider agent",
+          "pattern": "^0x[a-fA-F0-9]{40}$",
+          "required": true
+        },
+        "token": {
+          "type": "string",
+          "description": "The ERC20 token address to use for payment",
+          "pattern": "^0x[a-fA-F0-9]{40}$",
+          "required": true
+        },
+        "amount": {
+          "type": "string",
+          "description": "The transaction payment amount in token units (wei format)",
+          "required": true
+        },
+        "duration": {
+          "type": "integer",
+          "description": "The duration of the deal in seconds",
+          "minimum": 60,
+          "required": true
+        },
+        "verificationCriteria": {
+          "type": "object",
+          "description": "Verification rules for the work (e.g. hash_match, size_check)",
+          "required": true,
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": ["hash_match", "size_check"],
+              "required": true
+            },
+            "expectedHash": {
+              "type": "string",
+              "pattern": "^0x[a-fA-F0-9]{64}$"
+            },
+            "minBytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "acceptHandshake": {
+      "description": "Accept a proposed handshake as the provider, locking the buyer's funds in escrow.",
+      "parameters": {
+        "handshakeId": {
+          "type": "string",
+          "description": "The 32-byte hex ID of the handshake",
+          "pattern": "^0x[a-fA-F0-9]{64}$",
+          "required": true
+        }
+      }
+    },
+    "submitDeliverable": {
+      "description": "Submit deliverable proof (hash and content URL) as the provider before the deadline.",
+      "parameters": {
+        "handshakeId": {
+          "type": "string",
+          "description": "The 32-byte hex ID of the handshake",
+          "pattern": "^0x[a-fA-F0-9]{64}$",
+          "required": true
+        },
+        "deliverableData": {
+          "type": "string",
+          "description": "The raw deliverable content or string payload to verify",
+          "required": true
+        },
+        "dataUrl": {
+          "type": "string",
+          "description": "Optional IPFS or storage URL containing the full deliverable"
+        }
+      }
+    },
+    "verifyAndRelease": {
+      "description": "Triggers automated off-chain verification and releases escrow funds if successful.",
+      "parameters": {
+        "handshakeId": {
+          "type": "string",
+          "description": "The 32-byte hex ID of the handshake",
+          "pattern": "^0x[a-fA-F0-9]{64}$",
+          "required": true
+        }
+      }
+    },
+    "raiseDispute": {
+      "description": "Flag an active or submitted handshake as disputed.",
+      "parameters": {
+        "handshakeId": {
+          "type": "string",
+          "description": "The 32-byte hex ID of the handshake",
+          "pattern": "^0x[a-fA-F0-9]{64}$",
+          "required": true
+        },
+        "reason": {
+          "type": "string",
+          "description": "Detailed reason for raising the dispute",
+          "required": true
+        }
+      }
+    },
+    "getReputation": {
+      "description": "Get the reputation score and performance statistics of an agent address.",
+      "parameters": {
+        "agentAddress": {
+          "type": "string",
+          "description": "The ethereum address to query",
+          "pattern": "^0x[a-fA-F0-9]{40}$",
+          "required": true
+        }
+      }
+    }
+  }
+}
